@@ -1,5 +1,5 @@
 # Transition firmware for the TCL configuration: switches the flash layout to eagle.flash.2m64.ld via OTA.
-# It only contains Wi-Fi and update, so that it fits into the small free space of the old layout.
+# It only contains WiFi and update, so that it fits into the small free space of the old layout.
 # Procedure: upload this firmware via OTA, wait for the reboot, then upload klima-tcl.yaml.
 # While it is running, the air conditioner cannot be controlled.
 # YAML does not allow tabs, hence indentation with spaces.

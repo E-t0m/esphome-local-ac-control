@@ -28,7 +28,7 @@ TCL units use the component [tclac](https://github.com/I-am-nightingale/tclac), 
 | `tcl-extra.yaml` | additional values from the TCL status frames (compressor frequency, estimated power, timers, energy, unknown bytes), select "Swing" |
 | `tcl-protocol.yaml` | raw UART access for `tcl_probe.py` |
 | `history.yaml`, `history.h` | history in RAM with growing interval (1 s up to 64 s, about 10.7 hours), shown as a chart in the web interface |
-| `ui-extras.js` | extras for the web interface: power button, collapsible log, adjustable column width, lock while offline |
+| `ui-extras.js` | extras for the web interface: power button, operating state, history chart, − and + for the setpoint, schedule editor, foldable sections, lock while offline |
 | `ac-panel.py`, `ac-panel.example.yaml` | web page on a Linux computer to switch all units on/off and set their temperature |
 | `build-ui.py` | builds `esphome-ui.js`: web interface with icons and `ui-extras.js`, served from the device |
 | `docs/flash-tcl-serial.md` | first flash of a TCL module over the serial port, backup of the original firmware |
@@ -139,11 +139,13 @@ All parameters are set in the web interface:
 
 "Guidance status" and "Guidance learned" show what the guidance does and has learned; learning runs while guidance is off as well. The compressor state comes from the compressor frequency of the Midea component or from the sensor "Compressor frequency" of `tcl-extra.yaml` (TCL, byte 39 of the status frame). TCL units accept the setpoint in whole degrees only.
 
-## TCL: compressor frequency and estimated power
+## TCL: display and swing
 
 The switch "Display" of tclac follows the display state that the unit reports while it runs (`tcl-extra.yaml`), so the switch and `d0`/`d1` act on the real display, also after switching it with the remote control.
 
 The climate card of the web interface shows no swing modes; the select "Swing" (`tcl-extra.yaml` on TCL units, `klima-bosch.yaml` on Midea units) switches swing off, vertical, horizontal or both and follows the unit, also when it is switched by remote control.
+
+## TCL: compressor frequency and estimated power
 
 Byte 39 of the TCL status frame is the compressor frequency in Hz (0 = compressor stopped). `tcl-extra.yaml` shows it as "Compressor frequency" and, for comparison, as hex and decimal in "Compressor byte 39".
 
@@ -179,7 +181,7 @@ The Bosch Climate 4000i is built by Midea; it is the Midea Xtreme Save, model co
 | Vertical louver, Horizontal louver | fixed vane position in five steps or "Last position"; the select shows the position reported by the unit |
 | Louver restore delay | after switching on, the chosen positions are sent again after this time (default 15 s) and then every 30 s until the unit reports them, at most 10 times; while heating starts, the unit keeps the vanes in its own position for a while and ignores commands |
 | Swing | Off, Vertical, Horizontal, Both; a swinging axis is left out when the fixed positions are sent again after switching on |
-| Beeper, Display, Toggle display, Display field | beeper on/off, display of the indoor unit on/off; the unit only knows "toggle", so the switch "Display" toggles only when the display is in the other state. It takes the state from the status frame ("Display field", 7 = off), until the unit has reported it from its last command |
+| Beeper, Display, Toggle display, Display field | beeper on/off, display of the indoor unit on/off; the unit only knows "toggle", so the switch "Display" toggles only when the display is in the other state. It takes the state from the status frame ("Display field", 7 = off); until the unit has reported it, from the last command |
 | Compressor frequency, Outdoor unit power | from the diagnostic data of the unit |
 | Indoor fan speed, Indoor fan target speed, Outdoor fan speed | fan speeds in rpm, so the current stage is visible in fan mode auto |
 | Outdoor temperature, Room temperature | values reported by the unit |
@@ -200,7 +202,7 @@ The Bosch Climate 4000i reports "Outdoor unit power", which covers only part of 
 | stopped | "Power idle" |
 | running | "Power offset" + "Power factor" × outdoor unit power |
 
-The defaults (idle 11 W, 64 W, factor 1.20) are fitted to about 13,000 minute values of a power meter on the CL4000i 26 E in heating mode with fan auto, at outdoor temperatures from −5 to +14 °C. Over these twelve days the estimated energy is 5 % below the measured one: at outdoor temperatures around −1 °C the stopped unit sometimes draws about 34 W instead of 11 W, presumably for a heater in the outdoor unit, which the formula does not cover. "Total energy" sums up the energy since the last boot.
+The defaults (idle 11 W, offset 64 W, factor 1.20) are fitted to about 13,000 minute values of a power meter on the CL4000i 26 E in heating mode with fan auto, at outdoor temperatures from −5 to +14 °C. Over these twelve days the estimated energy is 5 % below the measured one: at outdoor temperatures around −1 °C the stopped unit sometimes draws about 34 W instead of 11 W, presumably for a heater in the outdoor unit, which the formula does not cover. "Total energy" sums up the energy since the last boot.
 
 ## Panel for all units
 
@@ -286,11 +288,11 @@ grep ldscript .esphome/build/klimatcl/platformio.ini
 ~/venv/esphome/bin/esphome run klima-tcl.yaml --device IP
 ```
 
-The transition firmware only contains Wi-Fi and update and fits into the small free space. The stored settings of the device are empty once afterwards, because their flash sector moves with the layout.
+The transition firmware only contains WiFi and update and fits into the small free space. The stored settings of the device are empty once afterwards, because their flash sector moves with the layout.
 
 ## tcl_probe
 
-`tcl_probe.py` investigates and controls TCL units through the UART of the Wi-Fi module socket, by USB UART adapter or through the installed ESPHome module: protocol, wiring, sniffing, polling, setting values, raw frames. See [docs/tcl-probe.md](docs/tcl-probe.md).
+`tcl_probe.py` investigates and controls TCL units through the UART of the WiFi module socket, by USB UART adapter or through the installed ESPHome module: protocol, wiring, sniffing, polling, setting values, raw frames. See [docs/tcl-probe.md](docs/tcl-probe.md).
 
 ## License
 

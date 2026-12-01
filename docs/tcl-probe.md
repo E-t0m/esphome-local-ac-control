@@ -1,8 +1,8 @@
 # tcl_probe
 
-Investigation and control of TCL air conditioners through the UART of the Wi-Fi module socket of the indoor unit, from a Linux computer. Two connection types:
+Investigation and control of TCL air conditioners through the UART of the WiFi module socket of the indoor unit, from a Linux computer. Two connection types:
 
-- **Adapter** (`-p PORT`): USB UART adapter directly on the Wi-Fi connector of the board
+- **Adapter** (`-p PORT`): USB UART adapter directly on the WiFi connector of the board
 - **Network** (`--url URL`): through the installed ESPHome module with tclac and the package `tcl-protocol.yaml`, without removing anything
 
 ## Protocol
@@ -51,7 +51,7 @@ python3 tcl_probe.py simulate --link /tmp/ttyTCL
 python3 tcl_probe.py -p /tmp/ttyTCL watch
 ```
 
-### 2. Read along while the original Wi-Fi module is plugged in
+### 2. Read along while the original WiFi module is plugged in
 
 Two adapters, common ground, **only RX** connected:
 
@@ -157,7 +157,7 @@ python3 tcl_probe.py --url http://klimatcl.local raw "BB 00 01 04 02 01 00 00" -
 ```
 
 - `sniff` shows both directions: `[Module]` are the frames of tclac and your own, `[AC]` the replies of the unit.
-- `poll`, `watch`, `set` and `raw` work as with an adapter. The default waiting times are longer (6 s and 3 s), because the path runs through Wi-Fi and the log.
+- `poll`, `watch`, `set` and `raw` work as with an adapter. The default waiting times are longer (6 s and 3 s), because the path runs through WiFi and the log.
 - `scan` and `simulate` only exist with an adapter.
 - While tclac runs, its polls arrive every 5 s as well. For undisturbed experiments switch off "Status polling" in the web interface and on again afterwards.
 - `set` and `raw` bypass tclac. The unit takes the values, tclac shows them after its next status poll. A later command from the web interface sends the complete state from tclac again.

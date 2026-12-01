@@ -1,4 +1,4 @@
-# First flash of a TCL Wi-Fi module over the serial port
+# First flash of a TCL WiFi module over the serial port
 
 The TCL units carry the Tuya module TYWE1S (ESP8266EX, 2 MB flash) on the carrier board TYJW2. The original Tuya firmware accepts no foreign firmware over the air, so ESPHome goes onto the module once through the serial port. All later updates run over the air.
 
@@ -61,7 +61,7 @@ Flash mode again, a second time, then compare:
 cmp tywe1s-original-1.bin tywe1s-original-2.bin && echo identical
 ```
 
-Only two identical reads are a valid backup. The image contains the Wi-Fi credentials and the Tuya device keys of the module: keep it private, never publish it, and do not commit it.
+Only two identical reads are a valid backup. The image contains the WiFi credentials and the Tuya device keys of the module: keep it private, never publish it, and do not commit it.
 
 ## Erase the flash
 
@@ -87,7 +87,7 @@ If the transfer aborts, flash with a lower speed:
 
 The serial flash writes the layout `eagle.flash.2m64.ld` directly; the transition firmware `klima-tcl-transition.yaml` is only needed for modules that already run ESPHome with the default layout.
 
-After the upload the module needs a power cycle without the button. It connects to the Wi-Fi from `secrets.yaml`; if that fails it opens the hotspot "klimatcl Fallback Hotspot" with the password `tcl_recovery_pass`.
+After the upload the module needs a power cycle without the button. It connects to the WiFi from `secrets.yaml`; if that fails it opens the hotspot "klimatcl Fallback Hotspot" with the password `tcl_recovery_pass`.
 
 ## Install and test
 

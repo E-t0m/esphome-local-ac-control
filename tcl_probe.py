@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tcl_probe – investigate TCL air conditioners through the UART of the Wi-Fi module socket.
+"""tcl_probe – investigate TCL air conditioners through the UART of the WiFi module socket.
 
 Protocol (ESPHome component tclac, project AC-hack):
 	9600 baud, 8E1 (some units 8N1), 5 V levels
@@ -12,7 +12,7 @@ Protocol (ESPHome component tclac, project AC-hack):
 	Status:   byte[4] = 0x37 / 0x3B / 0x3E     (61 / 65 / 68 bytes)
 
 Connection:
-	-p PORT   directly through a USB UART adapter on the Wi-Fi connector of the board
+	-p PORT   directly through a USB UART adapter on the WiFi connector of the board
 	--url URL through the installed ESPHome module with the package tcl-protocol.yaml:
 	          reading through the log of the web interface (/events),
 	          sending through the text field "Raw frame"
