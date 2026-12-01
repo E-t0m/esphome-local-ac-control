@@ -23,7 +23,8 @@
 #   invalid rules are not stored.
 # - A "keep" rule while the unit is off sets temperature, fan speed and vanes only when the unit
 #   is switched on the next time (by button, remote control or rule), because units like TCL
-#   ignore them while off.
+#   ignore them while off. The display (d0/d1) of any rule that comes while the unit is off is
+#   also set at the next switching on.
 # - The switch "Power" switches the unit off, or on again with the last used mode; setpoint,
 #   fan speed and vanes stay as the unit has them. ui-extras.js shows it as a button at the
 #   top left of the web interface.
@@ -64,6 +65,10 @@ globals:
   - id: sched_pend_h
     type: int
     initial_value: "0"
+  # display (0 = off, 1 = on) of a rule while the unit was off, -1 = none
+  - id: sched_pend_disp
+    type: int
+    initial_value: "-1"
   # last used mode (climate::ClimateMode), -1 = never switched on
   - id: sched_last_mode
     type: int
@@ -216,7 +221,7 @@ interval:
           static bool was_on = true;
           const bool on = id(${sched_climate}).mode != climate::CLIMATE_MODE_OFF;
           const bool pending = !std::isnan(id(sched_pend_temp)) || id(sched_pend_fan) >= 0 ||
-                               id(sched_pend_v) > 0 || id(sched_pend_h) > 0;
+                               id(sched_pend_v) > 0 || id(sched_pend_h) > 0 || id(sched_pend_disp) >= 0;
           if (on && !was_on && pending) id(sched_pend_apply).execute();
           was_on = on;
   # remember the mode that "on" switches on with
@@ -276,11 +281,13 @@ script:
           ESP_LOGI("schedule", "Switched on: applying the settings of rules from the time it was off");
           const float temp = id(sched_pend_temp);
           const int fan = id(sched_pend_fan), v = id(sched_pend_v), h = id(sched_pend_h);
+          const int disp = id(sched_pend_disp);
           id(sched_pend_temp) = NAN;
           id(sched_pend_fan) = -1;
           id(sched_pend_v) = 0;
           id(sched_pend_h) = 0;
-          id(sched_run).execute((int) schedule::SCH_KEEP, temp, fan, v, h, -1);
+          id(sched_pend_disp) = -1;
+          id(sched_run).execute((int) schedule::SCH_KEEP, temp, fan, v, h, disp);
   # after boot: stored rules -> text field (which then parses it); without rules a template
   # without weekdays, which never switches until days are set to x
   - id: sched_load
@@ -390,10 +397,15 @@ script:
             if (v > 0) id(sched_pend_v) = 0;
             if (h > 0) id(sched_pend_h) = 0;
           }
-      # display first, it does not depend on the unit running
+          // the display follows only a running unit: while off, remember it for the switching on,
+          // which may be the mode of this very rule
+          if (mode != schedule::SCH_OFF && disp >= 0) id(sched_pend_disp) = off ? disp : -1;
+      # display of a running unit
       - if:
           condition:
-            lambda: return mode != schedule::SCH_OFF && disp >= 0;
+            lambda: |-
+              return mode != schedule::SCH_OFF && disp >= 0 &&
+                     id(${sched_climate}).mode != climate::CLIMATE_MODE_OFF;
           then:
             - lambda: |-
                 if (disp) id(${sched_display}).turn_on();

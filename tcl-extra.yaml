@@ -337,3 +337,14 @@ select:
           else if (x == "Both") call.set_swing_mode(climate::CLIMATE_SWING_BOTH);
           else call.set_swing_mode(climate::CLIMATE_SWING_OFF);
           call.perform();
+
+interval:
+  # The switch "Display" of tclac only remembers its last command, while tclac reads the real
+  # display state from the unit when it runs (the remote control switches the display past the
+  # module). Follow that state, so that the switch and d0/d1 in schedules act on the real display.
+  - interval: 5s
+    then:
+      - lambda: |-
+          if (id(${device_name}climate).mode == climate::CLIMATE_MODE_OFF) return;
+          const bool shown = id(${device_name}climate).get_display_state();
+          if (id(display_mode).state != shown) id(display_mode).publish_state(shown);

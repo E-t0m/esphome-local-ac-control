@@ -107,7 +107,7 @@ xxxxx__ 6:30 22 heat auto v3; xxxxx__ 8:00 off; _____xx 8:20 21 keep 2
 | display | no | `d0` display of the indoor unit off, `d1` on; with `keep` without changing anything else, e.g. `X 22:00 keep d0` |
 
 - Each rule switches once at its minute. With several rules at the same minute the last one wins.
-- With `keep` and the unit switched off, temperature, fan speed and vanes are remembered and set 3 s after the unit is switched on the next time, by the power button, remote control or a rule; units like TCL ignore a new setpoint while off. The display (`d0`/`d1`) is switched right away. A later rule that sets one of these values itself replaces the remembered one; nothing is remembered across a reboot.
+- With `keep` and the unit switched off, temperature, fan speed and vanes are remembered and set 3 s after the unit is switched on the next time, by the power button, remote control or a rule; units like TCL ignore a new setpoint while off. The display (`d0`/`d1`) follows only a running unit: a rule that comes while the unit is off sets it 3 s after the next switching on as well, also when the rule switches the unit on itself. A later rule that sets one of these values itself replaces the remembered one; nothing is remembered across a reboot.
 - After a reboot the last switching point of the past 15 minutes is caught up, unless it was executed before the reboot.
 - "Schedule check" shows `OK, n rules` or the first error, "Schedule syntax" a short guide with the fan words of the device.
 - "Schedule rules" lists the rules one per line with their days and settings, e.g. `Mon–Fri 06:30 · Heat · 22 °C · Fan speed Auto`; the next one starts with `▶ `. In the web interface the list stands next to the text field.
@@ -140,6 +140,8 @@ All parameters are set in the web interface:
 "Guidance status" and "Guidance learned" show what the guidance does and has learned; learning runs while guidance is off as well. The compressor state comes from the compressor frequency of the Midea component or from the sensor "Compressor frequency" of `tcl-extra.yaml` (TCL, byte 39 of the status frame). TCL units accept the setpoint in whole degrees only.
 
 ## TCL: compressor frequency and estimated power
+
+The switch "Display" of tclac follows the display state that the unit reports while it runs (`tcl-extra.yaml`), so the switch and `d0`/`d1` act on the real display, also after switching it with the remote control.
 
 The climate card of the web interface shows no swing modes; the select "Swing" (`tcl-extra.yaml` on TCL units, `klima-bosch.yaml` on Midea units) switches swing off, vertical, horizontal or both and follows the unit, also when it is switched by remote control.
 
@@ -177,7 +179,7 @@ The Bosch Climate 4000i is built by Midea; it is the Midea Xtreme Save, model co
 | Vertical louver, Horizontal louver | fixed vane position in five steps or "Last position"; the select shows the position reported by the unit |
 | Louver restore delay | after switching on, the chosen positions are sent again after this time (default 15 s) and then every 30 s until the unit reports them, at most 10 times; while heating starts, the unit keeps the vanes in its own position for a while and ignores commands |
 | Swing | Off, Vertical, Horizontal, Both; a swinging axis is left out when the fixed positions are sent again after switching on |
-| Beeper, Display, Toggle display | beeper on/off, display of the indoor unit on/off; the unit only knows "toggle", so the switch "Display" remembers the state after its last command. After switching the display with the remote control, "Toggle display" brings switch and display in line again. |
+| Beeper, Display, Toggle display, Display field | beeper on/off, display of the indoor unit on/off; the unit only knows "toggle", so the switch "Display" toggles only when the display is in the other state. It takes the state from the status frame ("Display field", 7 = off), until the unit has reported it from its last command |
 | Compressor frequency, Outdoor unit power | from the diagnostic data of the unit |
 | Indoor fan speed, Indoor fan target speed, Outdoor fan speed | fan speeds in rpm, so the current stage is visible in fan mode auto |
 | Outdoor temperature, Room temperature | values reported by the unit |

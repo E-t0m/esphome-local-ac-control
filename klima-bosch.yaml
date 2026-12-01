@@ -180,6 +180,11 @@ climate:
       name: Indoor fan target speed
     outdoor_fan_speed:
       name: Outdoor fan speed
+    # display field of the status frame (C0 byte 14, bits 4–6): 7 = display off, as msmart reads it;
+    # the switch "Display" uses it, so remote control and toggles keep it right
+    c0_display_field:
+      id: bosch_display_field
+      name: Display field
     # move the vanes to the selected positions again when the unit is switched on
     on_state:
       - lambda: |-
@@ -404,10 +409,9 @@ switch:
     turn_off_action:
       - midea_ac.beeper_off:
 
-  # display of the indoor unit; the unit only knows "toggle", so the switch remembers the state
-  # after its last command and toggles only when the display is in the other state. After the
-  # display was switched with the remote control, "Toggle display" brings both in line again.
-  # DISABLED: no action at boot.
+  # display of the indoor unit; the unit only knows "toggle", so the switch toggles only when the
+  # display is in the other state: as reported in the status frame ("Display field"), or, until
+  # the unit has reported it, as after the last command. DISABLED: no action at boot.
   - platform: template
     name: Display
     id: bosch_display
@@ -415,18 +419,19 @@ switch:
     entity_category: config
     restore_mode: DISABLED
     lambda: |-
-      return id(bosch_display_assumed);
+      const float f = id(bosch_display_field).state;
+      return std::isnan(f) ? id(bosch_display_assumed) : (int) f != 7;
     turn_on_action:
       - if:
           condition:
-            lambda: return !id(bosch_display_assumed);
+            lambda: return !id(bosch_display).state;
           then:
             - script.execute: display_toggle
       - lambda: id(bosch_display_assumed) = true;
     turn_off_action:
       - if:
           condition:
-            lambda: return id(bosch_display_assumed);
+            lambda: return id(bosch_display).state;
           then:
             - script.execute: display_toggle
       - lambda: id(bosch_display_assumed) = false;
